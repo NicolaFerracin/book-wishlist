@@ -1,5 +1,6 @@
 import express from 'express'
-import cors from 'cors'
+import helmet from 'helmet'
+import { sameOriginApi } from './browser-security.js'
 import { existsSync } from 'fs'
 import { dirname, resolve } from 'path'
 import { fileURLToPath } from 'url'
@@ -8,7 +9,11 @@ import { log, getLogs, clearLogs } from './logger.js'
 import type { WishlistBook } from './types.js'
 
 const app = express()
-app.use(cors())
+// Keep the existing frontend resource policy while adding standard security headers.
+app.use(helmet({ contentSecurityPolicy: false }))
+// Cloudflare Access authenticates remote users; do not allow other websites
+// to read or mutate this API through an authenticated browser or localhost.
+app.use('/api', sameOriginApi)
 app.use(express.json())
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
